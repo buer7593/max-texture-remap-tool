@@ -1,0 +1,5 @@
+temp/
+*.fbx
+*.log
+__pycache__/
+*.pyc
