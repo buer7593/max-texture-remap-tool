@@ -14,7 +14,7 @@ class TextureRemapInstallerTests(unittest.TestCase):
         cls.source = INSTALLER.read_text(encoding="utf-8-sig")
 
     def test_has_independent_identity_and_install_paths(self) -> None:
-        self.assertIn('XxTRM_Version = "1.1.0_max_native_rtt"', self.source)
+        self.assertIn('XxTRM_Version = "1.4.12_face_correspondence"', self.source)
         self.assertIn("global XxTRM_ShowDialog", self.source)
         self.assertIn("XxTextureRemapMax\\\\TextureRemapMaxRuntime.ms", self.source)
         self.assertIn("TextureRemapMaxStartup.ms", self.source)
@@ -65,8 +65,9 @@ class TextureRemapInstallerTests(unittest.TestCase):
         self.assertNotIn("delete XxTRM_SourceNode", self.source)
         self.assertNotIn("delete XxTRM_TargetNode", self.source)
         self.assertNotIn("collapseStack", self.source)
-        self.assertIn("copy XxTRM_SourceNode", self.source)
-        self.assertIn("copy XxTRM_TargetNode", self.source)
+        self.assertIn("snapshotAsMesh XxTRM_SourceNode", self.source)
+        self.assertIn("snapshotAsMesh XxTRM_TargetNode", self.source)
+        self.assertIn("tempTarget.mesh = copy targetMesh", self.source)
         self.assertIn("delete tempSource", self.source)
         self.assertIn("delete tempTarget", self.source)
 
