@@ -7,7 +7,7 @@ local loaded = false
 try
 (
     fileIn installerPath
-    loaded = XxTRM_ShowDialog != undefined and XxTRM_Version == "1.1.0_max_native_rtt"
+    loaded = XxTRM_ShowDialog != undefined and XxTRM_Version == "1.2.0_multi_tile_rtt"
 )
 catch
 (
