@@ -22,6 +22,9 @@ class TextureRemapInstallerTests(unittest.TestCase):
 
     def test_mapping_reads_the_source_material_and_bakes_to_target_uv(self) -> None:
         source = self.source
+        rollout = source[source.index("rollout XxTRM_Rollout "):]
+        self.assertNotIn("选择源贴图", rollout)
+        self.assertNotRegex(rollout, r'(?im)^\s*(?:button|pickbutton|mapbutton|edittext)\s+\w+\s+"[^"]*源贴图')
         find = source.index("fn XxTRM_FindSourceTexture node")
         preferred = source.index("XxTRM_CollectPreferredBaseColorPaths node.material maps", find)
         fallback = source.index("if maps.count == 0 do XxTRM_CollectBitmapPaths node.material maps", preferred)
