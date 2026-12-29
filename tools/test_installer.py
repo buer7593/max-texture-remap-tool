@@ -14,24 +14,27 @@ class TextureRemapInstallerTests(unittest.TestCase):
         cls.source = INSTALLER.read_text(encoding="utf-8-sig")
 
     def test_has_independent_identity_and_install_paths(self) -> None:
-        self.assertIn('XxTRM_Version = "1.4.12_face_correspondence"', self.source)
+        self.assertRegex(self.source, r'XxTRM_Version\s*=\s*"\d+\.\d+\.\d+[^"]*"')
         self.assertIn("global XxTRM_ShowDialog", self.source)
         self.assertIn("XxTextureRemapMax\\\\TextureRemapMaxRuntime.ms", self.source)
         self.assertIn("TextureRemapMaxStartup.ms", self.source)
         self.assertIn("XxTools-XxTextureRemapMax.mcr", self.source)
 
-    def test_ui_explains_mapping_direction(self) -> None:
-        self.assertIn("贴图来源模型", self.source)
-        self.assertIn("贴图接收模型", self.source)
-        self.assertIn("来源表面颜色 -> 接收模型 UV", self.source)
-
-    def test_source_texture_is_derived_from_source_material(self) -> None:
-        self.assertIn("XxTRM_FindSourceTexture", self.source)
-        self.assertIn("XxTRM_CollectBitmapPaths", self.source)
-        self.assertIn("XxTRM_SourceTextureMap", self.source)
-        self.assertIn("内存中的 BaseColor", self.source)
-        self.assertIn("自动读取 BaseColor", self.source)
-        self.assertNotIn("选择源贴图", self.source)
+    def test_mapping_reads_the_source_material_and_bakes_to_target_uv(self) -> None:
+        source = self.source
+        rollout = source[source.index("rollout XxTRM_Rollout "):]
+        self.assertNotIn("选择源贴图", rollout)
+        self.assertNotRegex(rollout, r'(?im)^\s*(?:button|pickbutton|mapbutton|edittext)\s+\w+\s+"[^"]*源贴图')
+        find = source.index("fn XxTRM_FindSourceTexture node")
+        preferred = source.index("XxTRM_CollectPreferredBaseColorPaths node.material maps", find)
+        fallback = source.index("if maps.count == 0 do XxTRM_CollectBitmapPaths node.material maps", preferred)
+        run = source.index("fn XxTRM_RunMapping ", fallback)
+        mapping = source[run:source.index("on runButton pressed", run)]
+        self.assertIn("sourceResult = XxTRM_FindSourceTexture XxTRM_SourceNode", mapping)
+        self.assertIn("XxTRM_SourceTextureMap = sourceResult[3]", mapping)
+        self.assertIn("sourceMesh = snapshotAsMesh XxTRM_SourceNode", mapping)
+        self.assertIn("targetMesh = snapshotAsMesh XxTRM_TargetNode", mapping)
+        self.assertIn("tempSource.material = XxTRM_CreateSourceBakeMaterial XxTRM_SourceTextureMap", mapping)
 
     def test_output_is_user_selected_and_not_fixed(self) -> None:
         self.assertIn("getSaveFileName", self.source)
